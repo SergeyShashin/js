@@ -6,6 +6,9 @@ const settings = {
   speedSnake: 3,
   amountFoodNeededFeelFull: 3,
   idGameEl: 'snake-game',
+  classForSnakeHead: 'snake-head',
+  classForSnakeBody: 'snake-body',
+  classForFood: 'food',
 };
 
 const config = {
@@ -33,6 +36,18 @@ const config = {
 
   getIDGameEl() {
     return this.settings.idGameEl;
+  },
+
+  getClassForSnakeHead() {
+    return this.settings.classForSnakeHead;
+  },
+
+  getClassForSnakeBody() {
+    return this.settings.classForSnakeBody;
+  },
+
+  getClassForFood() {
+    return this.settings.classForFood;
   },
 
   validation() {
@@ -71,7 +86,7 @@ const config = {
     }
 
     return { isValid: isValid, errors: errors };
-  }
+  },
 
 };
 
@@ -84,15 +99,30 @@ const map = {
     this.gameEl = document.getElementById(idGameEl);
     this.cels = {};
     this.usedCels = [];
-    for (let row = 0; row < rowsCount; row++) {
+    for (let row = 0; row < rowsCount + 1; row++) {
       let trEl = document.createElement('tr');
-      for (let col = 0; col < colsCount; col++) {
+      for (let col = 0; col < colsCount + 1; col++) {
         let tdEl = document.createElement('td');
         trEl.appendChild(tdEl);
         this.cels[`x${col}_y${row}`] = tdEl;
       }
       this.gameEl.appendChild(trEl);
     }
+  },
+
+  render(snakeBody, foodPoint, classSnakeHead, classSnakeBody, classFood) {
+    this.usedCels = [];
+    Object.values(this.cels).map(el => el.className = '');
+
+    Object.values(snakeBody).map((el, idx) => {
+      let cel = this.cels[`x${el.x}_y${el.y}`];
+      cel.classList.add(idx === 0 ? classSnakeHead : classSnakeBody);
+      this.usedCels.push(cel);
+    });
+
+    let foodCel = this.cels[`x${foodPoint.x}_y${foodPoint.y}`];
+    foodCel.classList.add(classFood);
+    this.usedCels.push(foodCel);
   }
 };
 
@@ -118,10 +148,9 @@ const snake = {
 };
 
 const food = {
-  position: null,
+  position: { x: null, y: null },
 
   init(startPosition) {
-    this.position = { x: null, y: null };
     this.setFoodPosition(startPosition);
   },
   setFoodPosition(position) {
@@ -151,7 +180,8 @@ const game = {
     this.map.init(this.config.getIDGameEl(), this.config.getColsCount(), this.config.getRowsCount());
     this.snake.init(this.getStartPositionForSnake(), 'up');
     this.food.init(this.getRandomFreeCoordinate());
-    console.log(this.food.getFoodPosition());
+    this.map.render(this.snake.getBody(), this.food.getFoodPosition(),
+      this.config.getClassForSnakeHead(), this.config.getClassForSnakeBody(), this.config.getClassForFood());
   },
 
   getStartPositionForSnake() {
@@ -163,7 +193,6 @@ const game = {
 
   getRandomFreeCoordinate() {
     let usedPoints = [...this.snake.getBody(), this.food.getFoodPosition()];
-    console.log(usedPoints);
     while (true) {
       let randomPoint = {
         x: Math.round(Math.random() * this.config.getColsCount()),
