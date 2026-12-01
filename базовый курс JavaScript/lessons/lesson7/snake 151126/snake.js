@@ -4,7 +4,8 @@ const settings = {
   colsCount: 10,
   rowsCount: 10,
   speedSnake: 3,
-  amountFoodNeededFeelFull: 3
+  amountFoodNeededFeelFull: 3,
+  idGameEl: 'snake-game',
 };
 
 const config = {
@@ -28,6 +29,10 @@ const config = {
 
   getAmountFoodsNeededFeelFull() {
     return this.settings.amountFoodNeededFeelFull;
+  },
+
+  getIDGameEl() {
+    return this.settings.idGameEl;
   },
 
   validation() {
@@ -70,8 +75,50 @@ const config = {
 
 };
 
+const map = {
+  gameEl: null,
+  cels: null,
+  usedCels: null,
+
+  init(idGameEl, colsCount, rowsCount) {
+    this.gameEl = document.getElementById(idGameEl);
+    this.cels = {};
+    this.usedCels = [];
+    for (let row = 0; row < rowsCount; row++) {
+      let trEl = document.createElement('tr');
+      for (let col = 0; col < colsCount; col++) {
+        let tdEl = document.createElement('td');
+        trEl.appendChild(tdEl);
+        this.cels[`x${col}_y${row}`] = tdEl;
+      }
+      this.gameEl.appendChild(trEl);
+    }
+  }
+};
+
+const snake = {
+  body: null,
+  direction: null,
+  lastStepDirection: null,
+  init(startPosition, direction) {
+    this.body = [];
+    this.body.push(startPosition);
+    this.setDirection(direction)
+  },
+  setDirection(direction) {
+    this.lastStepDirection = this.direction;
+    this.direction = direction;
+  },
+};
+
+const food = {};
+
 const game = {
   config,
+  map,
+  snake,
+  food,
+
   init(userSettings) {
     this.config.init(userSettings);
     let validationConfig = this.config.validation();
@@ -81,7 +128,8 @@ const game = {
       }
       return alert('Переданные настройки отличаются от задуманных. Результат можно посмотреть в консоли разработчика браузера.');
     }
-    console.log(this.config.getSpeedSnake());
+    this.map.init(this.config.getIDGameEl(), this.config.getColsCount(), this.config.getRowsCount());
+
   }
 };
 
