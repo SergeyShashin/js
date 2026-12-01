@@ -109,9 +109,29 @@ const snake = {
     this.lastStepDirection = this.direction;
     this.direction = direction;
   },
+  getBody() {
+    return this.body;
+  },
+  getDirection() {
+    return this.direction;
+  }
 };
 
-const food = {};
+const food = {
+  position: null,
+
+  init(startPosition) {
+    this.position = { x: null, y: null };
+    this.setFoodPosition(startPosition);
+  },
+  setFoodPosition(position) {
+    this.position.x = position.x;
+    this.position.y = position.y;
+  },
+  getFoodPosition() {
+    return this.position;
+  }
+};
 
 const game = {
   config,
@@ -129,8 +149,32 @@ const game = {
       return alert('Переданные настройки отличаются от задуманных. Результат можно посмотреть в консоли разработчика браузера.');
     }
     this.map.init(this.config.getIDGameEl(), this.config.getColsCount(), this.config.getRowsCount());
+    this.snake.init(this.getStartPositionForSnake(), 'up');
+    this.food.init(this.getRandomFreeCoordinate());
+    console.log(this.food.getFoodPosition());
+  },
 
+  getStartPositionForSnake() {
+    return {
+      x: Math.round(this.config.getColsCount() / 2),
+      y: Math.round(this.config.getRowsCount() / 2)
+    }
+  },
+
+  getRandomFreeCoordinate() {
+    let usedPoints = [...this.snake.getBody(), this.food.getFoodPosition()];
+    console.log(usedPoints);
+    while (true) {
+      let randomPoint = {
+        x: Math.round(Math.random() * this.config.getColsCount()),
+        y: Math.round(Math.random() * this.config.getRowsCount())
+      };
+      if (!usedPoints.some(point => randomPoint.x === point.x && randomPoint.y === point.y)) {
+        return randomPoint
+      }
+    }
   }
+
 };
 
 window.onload = () => game.init({ speedSnake: 5 })
