@@ -188,15 +188,15 @@ const status = {
   },
 
   isStatusStop() {
-    this.condition === 'stop';
+    return this.condition === 'stop';
   },
 
   isStatusPlay() {
-    this.condition === 'play';
+    return this.condition === 'play';
   },
 
   isStatusFinish() {
-    this.condition === 'finish';
+    return this.condition === 'finish';
   },
 };
 
@@ -233,8 +233,8 @@ const game = {
     switch (e.target.id) {
       case this.config.getIdPlayOrStopButton():
         console.log('играть/остановить');
+        console.log(status.isStatusPlay());
         this.status.isStatusPlay() ? this.stop() : this.play();
-
         break;
       case this.config.getIdNewGameButton():
         this.reset();
@@ -266,16 +266,18 @@ const game = {
   },
 
   play() {
-    this.status.setPlay();
     console.log(this.status.condition);
+    console.log('Играем.');
+    this.status.setPlay();
     this.counterInterval = setInterval(() => {
       console.log('беги змейка.');
     }, 1000);
   },
 
   stop() {
-    this.status.setStop();
     console.log(this.status.condition);
+    console.log('Перерывчик.');
+    this.status.setStop();
     clearInterval(this.counterInterval);
   },
 
