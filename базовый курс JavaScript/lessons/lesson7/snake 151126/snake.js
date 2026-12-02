@@ -140,20 +140,53 @@ const snake = {
   body: null,
   direction: null,
   lastStepDirection: null,
+
   init(startPosition, direction) {
     this.body = [];
     this.body.push(startPosition);
     this.setDirection(direction)
   },
+
   setDirection(direction) {
     this.lastStepDirection = this.direction;
     this.direction = direction;
   },
+
   getBody() {
     return this.body;
   },
+
   getDirection() {
     return this.direction;
+  },
+
+  getNextHeadPoint() {
+    const headPoint = {
+      x: this.body[0].x,
+      y: this.body[0].y,
+    };
+
+    switch (this.direction) {
+      case 'up':
+        headPoint.y--;
+        break;
+      case 'down':
+        headPoint.y++;
+        break;
+      case 'left':
+        headPoint.x--;
+        break;
+      case 'right':
+        headPoint.x++;
+        break;
+    }
+
+    return headPoint
+  },
+
+  makeStep(nextHedPoint) {
+    this.body.unshift(nextHedPoint);
+    this.body.pop();
   }
 };
 
@@ -264,18 +297,21 @@ const game = {
 
   play() {
     this.status.setPlay();
+    this.changeContentButton('stop');
     this.counterInterval = setInterval(() => {
-      console.log('беги змейка.');
+      this.tickHandler();
     }, 1000);
   },
 
   stop() {
     this.status.setStop();
+    this.changeContentButton('play');
     clearInterval(this.counterInterval);
   },
 
   finish() {
     this.status.setFinish();
+    this.changeContentButton('finish', true);
   },
 
   render() {
@@ -301,7 +337,37 @@ const game = {
         return randomPoint
       }
     }
+  },
+
+  changeContentButton(text, disabled = false) {
+    let playOrStopBtnEl = document.getElementById(this.config.getIdPlayOrStopButton());
+    if (disabled) {
+      playOrStopBtnEl.classList.add('finish')
+    }
+    playOrStopBtnEl.textContent = text;
+  },
+
+  tickHandler() {
+    console.log('беги змейка.');
+    let nextHedPoint = this.snake.getNextHeadPoint();
+    // console.log(nextHedPoint);
+    if (this.canStep(nextHedPoint) && this.status.isStatusPlay()) {
+      this.snake.makeStep(nextHedPoint);
+      this.render();
+    } else {
+      this.finish();
+      return
+      console.log(this.status.condition);
+    }
+  },
+
+  canStep(nextHedPoint) {
+    console.log(nextHedPoint);
+    return nextHedPoint.x > -1 && nextHedPoint.x < this.config.getColsCount()
+      && nextHedPoint.y > -1 && nextHedPoint.y < this.config.getRowsCount()
   }
+
+
 
 };
 
