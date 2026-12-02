@@ -9,6 +9,8 @@ const settings = {
   classForSnakeHead: 'snake-head',
   classForSnakeBody: 'snake-body',
   classForFood: 'food',
+  idPlayOrStopButton: 'playOrStopButton',
+  idNewGameButton: 'newGameButton',
 };
 
 const config = {
@@ -48,6 +50,14 @@ const config = {
 
   getClassForFood() {
     return this.settings.classForFood;
+  },
+
+  getIdPlayOrStopButton() {
+    return this.settings.idPlayOrStopButton;
+  },
+
+  getIdNewGameButton() {
+    return this.settings.idNewGameButton;
   },
 
   validation() {
@@ -162,11 +172,41 @@ const food = {
   }
 };
 
+const status = {
+  condition: null,
+
+  setStop() {
+    this.condition = 'stop';
+  },
+
+  setPlay() {
+    this.condition = 'play';
+  },
+
+  setFinish() {
+    this.condition = 'finish';
+  },
+
+  isStatusStop() {
+    this.condition === 'stop';
+  },
+
+  isStatusPlay() {
+    this.condition === 'play';
+  },
+
+  isStatusFinish() {
+    this.condition === 'finish';
+  },
+};
+
 const game = {
   config,
   map,
   snake,
   food,
+  status,
+  counterInterval: null,
 
   init(userSettings) {
     this.config.init(userSettings);
@@ -180,6 +220,71 @@ const game = {
     this.map.init(this.config.getIDGameEl(), this.config.getColsCount(), this.config.getRowsCount());
     this.snake.init(this.getStartPositionForSnake(), 'up');
     this.food.init(this.getRandomFreeCoordinate());
+    this.render();
+    this.setEventHandlers();
+  },
+
+  setEventHandlers() {
+    window.addEventListener('keydown', e => this.keydownHandler(e));
+    window.addEventListener('click', e => this.clickHandler(e));
+  },
+
+  clickHandler(e) {
+    switch (e.target.id) {
+      case this.config.getIdPlayOrStopButton():
+        console.log('играть/остановить');
+        this.status.isStatusPlay() ? this.stop() : this.play();
+
+        break;
+      case this.config.getIdNewGameButton():
+        this.reset();
+        break;
+    }
+  },
+
+  keydownHandler(e) {
+    switch (e.key) {
+      case 'ArrowLeft':
+        console.log('Влево');
+        break;
+      case 'ArrowRight':
+        console.log('Вправо');
+        break;
+      case 'ArrowUp':
+        console.log('Вверх');
+        break;
+      case 'ArrowDown':
+        console.log('Вниз');
+        break;
+    }
+  },
+
+  reset() {
+    console.log('новая игра');
+    this.status.setStop();
+    this.render(); //почему-то не рендерится (еда не переставляется)
+  },
+
+  play() {
+    this.status.setPlay();
+    console.log(this.status.condition);
+    this.counterInterval = setInterval(() => {
+      console.log('беги змейка.');
+    }, 1000);
+  },
+
+  stop() {
+    this.status.setStop();
+    console.log(this.status.condition);
+    clearInterval(this.counterInterval);
+  },
+
+  finish() {
+    this.status.setFinish();
+
+  },
+
+  render() {
     this.map.render(this.snake.getBody(), this.food.getFoodPosition(),
       this.config.getClassForSnakeHead(), this.config.getClassForSnakeBody(), this.config.getClassForFood());
   },
