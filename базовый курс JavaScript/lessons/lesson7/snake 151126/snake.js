@@ -232,8 +232,6 @@ const game = {
   clickHandler(e) {
     switch (e.target.id) {
       case this.config.getIdPlayOrStopButton():
-        console.log('играть/остановить');
-        console.log(status.isStatusPlay());
         this.status.isStatusPlay() ? this.stop() : this.play();
         break;
       case this.config.getIdNewGameButton():
@@ -260,14 +258,11 @@ const game = {
   },
 
   reset() {
-    console.log('новая игра');
     this.status.setStop();
-    this.render(); //почему-то не рендерится (еда не переставляется)
+    this.render();
   },
 
   play() {
-    console.log(this.status.condition);
-    console.log('Играем.');
     this.status.setPlay();
     this.counterInterval = setInterval(() => {
       console.log('беги змейка.');
@@ -275,19 +270,16 @@ const game = {
   },
 
   stop() {
-    console.log(this.status.condition);
-    console.log('Перерывчик.');
     this.status.setStop();
     clearInterval(this.counterInterval);
   },
 
   finish() {
     this.status.setFinish();
-
   },
 
   render() {
-    this.map.render(this.snake.getBody(), this.food.getFoodPosition(),
+    this.map.render(this.snake.getBody(), this.getRandomFreeCoordinate(),
       this.config.getClassForSnakeHead(), this.config.getClassForSnakeBody(), this.config.getClassForFood());
   },
 
