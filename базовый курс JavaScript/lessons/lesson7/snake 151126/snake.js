@@ -9,6 +9,7 @@ const settings = {
   classForSnakeHead: 'snake-head',
   classForSnakeBody: 'snake-body',
   classForFood: 'food',
+  classForButtonFinish: 'finish',
   idPlayOrStopButton: 'playOrStopButton',
   idNewGameButton: 'newGameButton',
 };
@@ -58,6 +59,10 @@ const config = {
 
   getIdNewGameButton() {
     return this.settings.idNewGameButton;
+  },
+
+  getClassForButtonFinish() {
+    return this.settings.classForButtonFinish;
   },
 
   validation() {
@@ -342,7 +347,7 @@ const game = {
   changeContentButton(text, disabled = false) {
     let playOrStopBtnEl = document.getElementById(this.config.getIdPlayOrStopButton());
     if (disabled) {
-      playOrStopBtnEl.classList.add('finish')
+      playOrStopBtnEl.classList.add(this.config.getClassForButtonFinish());
     }
     playOrStopBtnEl.textContent = text;
   },
