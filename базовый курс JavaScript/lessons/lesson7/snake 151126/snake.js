@@ -192,6 +192,11 @@ const snake = {
   makeStep(nextHedPoint) {
     this.body.unshift(nextHedPoint);
     this.body.pop();
+  },
+
+  setDirection(direction) {
+    this.lastStepDirection = this.direction;
+    this.direction = direction;
   }
 };
 
@@ -256,9 +261,7 @@ const game = {
       return alert('Переданные настройки отличаются от задуманных. Результат можно посмотреть в консоли разработчика браузера.');
     }
     this.map.init(this.config.getIDGameEl(), this.config.getColsCount(), this.config.getRowsCount());
-    this.snake.init(this.getStartPositionForSnake(), 'up');
-    this.food.init(this.getRandomFreeCoordinate());
-    this.render();
+    this.reset();
     this.setEventHandlers();
   },
 
@@ -270,8 +273,18 @@ const game = {
   clickHandler(e) {
     switch (e.target.id) {
       case this.config.getIdPlayOrStopButton():
-        this.status.isStatusPlay() ? this.stop() : this.play();
+        switch (this.status.condition) {
+          case 'play':
+            this.stop();
+            break;
+          case 'stop':
+            this.play();
+            break;
+          case 'finish':
+            return
+        }
         break;
+      // this.status.isStatusPlay() ? : this.play();
       case this.config.getIdNewGameButton():
         this.reset();
         break;
@@ -281,22 +294,24 @@ const game = {
   keydownHandler(e) {
     switch (e.key) {
       case 'ArrowLeft':
-        console.log('Влево');
+        this.snake.setDirection('left');
         break;
       case 'ArrowRight':
-        console.log('Вправо');
-        break;
-      case 'ArrowUp':
-        console.log('Вверх');
+        this.snake.setDirection('right');
         break;
       case 'ArrowDown':
-        console.log('Вниз');
+        this.snake.setDirection('down');
+        break;
+      case 'ArrowUp':
+        this.snake.setDirection('up');
         break;
     }
   },
 
   reset() {
     this.status.setStop();
+    this.snake.init(this.getStartPositionForSnake(), 'up');
+    this.food.init(this.getRandomFreeCoordinate());
     this.render();
   },
 
@@ -305,7 +320,7 @@ const game = {
     this.changeContentButton('stop');
     this.counterInterval = setInterval(() => {
       this.tickHandler();
-    }, 1000);
+    }, 1000 / this.config.getSpeedSnake());
   },
 
   stop() {
@@ -320,7 +335,7 @@ const game = {
   },
 
   render() {
-    this.map.render(this.snake.getBody(), this.getRandomFreeCoordinate(),
+    this.map.render(this.snake.getBody(), this.food.getFoodPosition(),
       this.config.getClassForSnakeHead(), this.config.getClassForSnakeBody(), this.config.getClassForFood());
   },
 
@@ -353,23 +368,19 @@ const game = {
   },
 
   tickHandler() {
-    console.log('беги змейка.');
     let nextHedPoint = this.snake.getNextHeadPoint();
-    // console.log(nextHedPoint);
     if (this.canStep(nextHedPoint) && this.status.isStatusPlay()) {
       this.snake.makeStep(nextHedPoint);
       this.render();
     } else {
       this.finish();
-      return
-      console.log(this.status.condition);
+
     }
   },
 
   canStep(nextHedPoint) {
-    console.log(nextHedPoint);
-    return nextHedPoint.x > -1 && nextHedPoint.x < this.config.getColsCount()
-      && nextHedPoint.y > -1 && nextHedPoint.y < this.config.getRowsCount()
+    return nextHedPoint.x > -1 && nextHedPoint.x < this.config.getColsCount() + 1
+      && nextHedPoint.y > -1 && nextHedPoint.y < this.config.getRowsCount() + 1
   }
 
 
