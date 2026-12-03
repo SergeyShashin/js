@@ -284,9 +284,8 @@ const game = {
             return
         }
         break;
-      // this.status.isStatusPlay() ? : this.play();
       case this.config.getIdNewGameButton():
-        this.reset();
+        this.reset();       
         break;
     }
   },
@@ -309,7 +308,8 @@ const game = {
   },
 
   reset() {
-    this.status.setStop();
+    document.getElementById(this.config.getIdPlayOrStopButton()).classList.remove('finish');
+    this.stop();
     this.snake.init(this.getStartPositionForSnake(), 'up');
     this.food.init(this.getRandomFreeCoordinate());
     this.render();
@@ -325,7 +325,7 @@ const game = {
 
   stop() {
     this.status.setStop();
-    this.changeContentButton('play');
+    this.changeContentButton('play', false);
     clearInterval(this.counterInterval);
   },
 
@@ -369,7 +369,7 @@ const game = {
 
   tickHandler() {
     let nextHedPoint = this.snake.getNextHeadPoint();
-    if (this.canStep(nextHedPoint) && this.status.isStatusPlay()) {
+    if (this.canStep(nextHedPoint) && !this.status.isStatusFinish()) {
       this.snake.makeStep(nextHedPoint);
       this.render();
     } else {
