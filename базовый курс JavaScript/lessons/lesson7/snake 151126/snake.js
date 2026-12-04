@@ -208,7 +208,9 @@ const snake = {
   },
 
   growUp(nextHeadPoint) {
-    this.body.unshift(nextHeadPoint);
+    // this.body.unshift(nextHeadPoint);
+    this.body.push(this.body[this.body.length - 1]);
+
   }
 };
 
@@ -417,4 +419,4 @@ const game = {
 
 };
 
-window.onload = () => game.init({ speedSnake: 5 })
+window.onload = () => game.init({ speedSnake: 5, amountFoodNeededFeelFull: 8 });
