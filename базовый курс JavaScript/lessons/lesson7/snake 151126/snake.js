@@ -160,7 +160,6 @@ const snake = {
   canSetDirection(direction) {
     switch (direction) {
       case 'up':
-        // console.log(this.lastStepDirection !== 'down');
         return this.lastStepDirection !== 'down';
       case 'down':
         return this.lastStepDirection !== 'up';
@@ -203,9 +202,13 @@ const snake = {
     return headPoint
   },
 
-  makeStep(nextHedPoint) {
-    this.body.unshift(nextHedPoint);
+  makeStep(nextHeadPoint) {
+    this.body.unshift(nextHeadPoint);
     this.body.pop();
+  },
+
+  growUp(nextHeadPoint) {
+    this.body.unshift(nextHeadPoint);
   }
 };
 
@@ -303,19 +306,15 @@ const game = {
     let direction;
     switch (e.key) {
       case 'ArrowLeft':
-        // this.snake.setDirection('left');
         direction = 'left';
         break;
       case 'ArrowRight':
-        // this.snake.setDirection('right');
         direction = 'right';
         break;
       case 'ArrowDown':
-        // this.snake.setDirection('down');
         direction = 'down';
         break;
       case 'ArrowUp':
-        // this.snake.setDirection('up');
         direction = 'up';
         break;
     }
@@ -387,19 +386,31 @@ const game = {
   },
 
   tickHandler() {
-    let nextHedPoint = this.snake.getNextHeadPoint();
-    if (this.canStep(nextHedPoint) && !this.status.isStatusFinish()) {
-      this.snake.makeStep(nextHedPoint);
+    let nextHeadPoint = this.snake.getNextHeadPoint();
+    if (this.canStep(nextHeadPoint) && !this.status.isStatusFinish() && !this.atePlannedAmountFood()) {
+      if (this.nextStepOnFood(nextHeadPoint)) {
+        this.snake.growUp(nextHeadPoint);
+        this.food.setFoodPosition(this.getRandomFreeCoordinate());
+      }
+      this.snake.makeStep(nextHeadPoint);
       this.render();
     } else {
       this.finish();
-
     }
   },
 
-  canStep(nextHedPoint) {
-    return nextHedPoint.x > -1 && nextHedPoint.x < this.config.getColsCount() + 1
-      && nextHedPoint.y > -1 && nextHedPoint.y < this.config.getRowsCount() + 1
+  atePlannedAmountFood() {
+    return this.snake.getBody().length - 1 === this.config.getAmountFoodsNeededFeelFull();
+  },
+
+  nextStepOnFood(nextHeadPoint) {
+    let foodPosition = this.food.getFoodPosition();
+    return nextHeadPoint.x === foodPosition.x && nextHeadPoint.y === foodPosition.y
+  },
+
+  canStep(nextHeadPoint) {
+    return nextHeadPoint.x > -1 && nextHeadPoint.x < this.config.getColsCount() + 1
+      && nextHeadPoint.y > -1 && nextHeadPoint.y < this.config.getRowsCount() + 1
   }
 
 
