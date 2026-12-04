@@ -149,12 +149,26 @@ const snake = {
   init(startPosition, direction) {
     this.body = [];
     this.body.push(startPosition);
-    this.setDirection(direction)
+    this.setDirection(direction);
   },
 
   setDirection(direction) {
-    this.lastStepDirection = this.direction;
     this.direction = direction;
+    this.lastStepDirection = this.direction;
+  },
+
+  canSetDirection(direction) {
+    switch (direction) {
+      case 'up':
+        // console.log(this.lastStepDirection !== 'down');
+        return this.lastStepDirection !== 'down';
+      case 'down':
+        return this.lastStepDirection !== 'up';
+      case 'left':
+        return this.lastStepDirection !== 'right';
+      case 'right':
+        return this.lastStepDirection !== 'left';
+    }
   },
 
   getBody() {
@@ -192,11 +206,6 @@ const snake = {
   makeStep(nextHedPoint) {
     this.body.unshift(nextHedPoint);
     this.body.pop();
-  },
-
-  setDirection(direction) {
-    this.lastStepDirection = this.direction;
-    this.direction = direction;
   }
 };
 
@@ -285,26 +294,36 @@ const game = {
         }
         break;
       case this.config.getIdNewGameButton():
-        this.reset();       
+        this.reset();
         break;
     }
   },
 
   keydownHandler(e) {
+    let direction;
     switch (e.key) {
       case 'ArrowLeft':
-        this.snake.setDirection('left');
+        // this.snake.setDirection('left');
+        direction = 'left';
         break;
       case 'ArrowRight':
-        this.snake.setDirection('right');
+        // this.snake.setDirection('right');
+        direction = 'right';
         break;
       case 'ArrowDown':
-        this.snake.setDirection('down');
+        // this.snake.setDirection('down');
+        direction = 'down';
         break;
       case 'ArrowUp':
-        this.snake.setDirection('up');
+        // this.snake.setDirection('up');
+        direction = 'up';
         break;
     }
+
+    if (this.snake.canSetDirection(direction)) {
+      this.snake.setDirection(direction);
+    }
+
   },
 
   reset() {
